@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kaone Motret — Paket Margondang</title>
+<title>Kaone Motret - Paket Margondang</title>
 <meta name="description" content="Kami hadir merekam setiap momen sakral margondang Anda dengan penuh kehangatan — dari prosesi sungkun-sungkun hingga tor-tor terakhir.">
 
 <!-- Thumbnail saat link dibagikan (WhatsApp, Facebook, Telegram, dll.)
@@ -2427,7 +2427,11 @@ var KAONE_SHEET_BACKUP = false;
     // Voucher dicek per kode ke database Kaone Motret (diatur di Rekap Job > Pengaturan > Voucher Diskon)
     if(!KAONE_SHEET_BACKUP){
       return window.kaoneCekVoucher(code, 'margondang').then(function(res){
-        var m = {}; if(res && res.valid){ m[code] = { type: res.type, value: Number(res.value), validUntil: res.validUntil }; } return m;
+        var m = {};
+        if(res && res.valid){ m[code] = { type: res.type, value: Number(res.value), validUntil: res.validUntil, jam: res.validUntilJam }; }
+        else if(res && res.reason === 'kadaluarsa'){ m[code] = { type: 'nominal', value: 1, validUntil: '2000-01-01' }; }
+        else if(res && res.reason === 'habis'){ m.__habis = true; }
+        return m;
       });
     }
     var sep = GOOGLE_SHEET_WEBAPP_URL.indexOf('?') === -1 ? '?' : '&';
@@ -2480,6 +2484,13 @@ var KAONE_SHEET_BACKUP = false;
     fetchActiveMargondangVouchers_(code).then(function(vouchers){
       if (myToken !== voucherCheckToken) return; // sudah ada permintaan lebih baru, abaikan hasil lama ini
 
+      if (vouchers && vouchers.__habis){
+        currentVoucher = null;
+        status.textContent = 'Kuota voucher ini sudah habis.';
+        status.classList.add('error');
+        updateSummary();
+        return;
+      }
       const found = vouchers && vouchers[code];
       if (!found){
         currentVoucher = null;
@@ -2507,7 +2518,7 @@ var KAONE_SHEET_BACKUP = false;
         value: Number(found.value) || 0
       };
       const desc = currentVoucher.type === 'percent' ? ('diskon ' + currentVoucher.value + '%') : ('diskon ' + formatRupiah(currentVoucher.value));
-      status.textContent = 'Voucher berhasil diterapkan — ' + desc + '.';
+      status.textContent = 'Voucher berhasil diterapkan — ' + desc + '.' + ((found.jam && found.jam !== '23:59') ? ' Berlaku sampai pukul ' + String(found.jam).replace(':', '.') + ' WIB.' : '');
       status.classList.remove('error');
       updateSummary();
     }).catch(function(err){
