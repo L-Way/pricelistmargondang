@@ -2005,8 +2005,11 @@ var KAONE_SHEET_BACKUP = false;
             <label for="f_alamat_prov" class="sub-label">Provinsi</label>
             <input type="text" id="f_alamat_prov" placeholder="Contoh: Sumatera Utara" required>
           </div>
+          <div class="col-full">
+            <label for="f_alamat_detail" class="sub-label">Detail Alamat</label>
+            <textarea id="f_alamat_detail" rows="2" maxlength="300" placeholder="Contoh: Dusun Sipirok, Jl. Lintas No. 12, RT 02/RW 01, depan Masjid Al-Ikhlas" onblur="trimOnBlur(this)"></textarea>
+          </div>
         </div>
-        <p class="field-hint">Akan otomatis dirangkai menjadi, contoh: Aek Haruaya, Kec. Portibi, Kab. Padang Lawas Utara, Prov. Sumatera Utara</p>
       </div>
 
       <div class="field">
@@ -3257,7 +3260,7 @@ var KAONE_SHEET_BACKUP = false;
       nama:'', wa:'', paket:'', paketPrice:0, hari:'1', hariLabel:'1 Hari',
       addonText:'-', pilihanFoto:'',
       mempelai:'', igWanita:'', igPria:'', tanggalFmt:'-', mulai:'', selesai:'',
-      alamat:'', maps:'', pengambilan:'-', ongkir:0, vendor:'', catatan:'', subtotal:0, hariAdjustedTotal:0, discount:0,
+      alamat:'', alamatDetail:'', maps:'', pengambilan:'-', ongkir:0, vendor:'', catatan:'', subtotal:0, hariAdjustedTotal:0, discount:0,
       voucherCode:null, total:0, dp:0, sisa:0
     };
     text.split('\n').forEach(function(rawLine){
@@ -3298,6 +3301,7 @@ var KAONE_SHEET_BACKUP = false;
           data.selesai = wparts[1] ? wparts[1].trim() : '';
           break;
         case key === 'alamat acara': data.alamat = value; break;
+        case key === 'detail alamat': data.alamatDetail = value; break;
         case key === 'maps acara': data.maps = value; break;
         case key === 'pengambilan hasil cetak':
           var pm = value.match(/^(Diantar|Dijemput)/i);
@@ -3435,6 +3439,7 @@ var KAONE_SHEET_BACKUP = false;
       mulai: mulai,
       selesai: selesai,
       alamat: get('Alamat'),
+      alamatDetail: get('Detail Alamat'),
       maps: get('Maps'),
       pengambilan: get('Pengambilan Hasil Cetak') || '-',
       ongkir: num('Ongkir'),
@@ -4017,6 +4022,7 @@ var KAONE_SHEET_BACKUP = false;
       tanggalAcara: data.tanggalFmt,
       waktuAcara: (data.mulai || '-') + ' - ' + (data.selesai || 'selesai'),
       alamat: data.alamat,
+      alamatDetail: data.alamatDetail || '',
       maps: data.maps,
       pengambilanHasilCetak: data.pengambilan,
       ongkir: data.ongkir,
@@ -4077,6 +4083,7 @@ var KAONE_SHEET_BACKUP = false;
       'Tanggal Acara: ' + d.tanggalFmt,
       'Waktu: ' + (d.mulai || '-') + ' – ' + (d.selesai || 'selesai'),
       'Alamat Acara: ' + d.alamat,
+      'Detail Alamat: ' + (d.alamatDetail || '-'),
       'Maps Acara: ' + (d.maps || '-'),
       'Pengambilan Hasil Cetak: ' + (d.pengambilan || '-'),
       'IG Semua Vendor: ' + (d.vendor || '-'),
@@ -4115,6 +4122,7 @@ var KAONE_SHEET_BACKUP = false;
       kabupaten: document.getElementById('f_alamat_kab').value.trim(),
       provinsi: document.getElementById('f_alamat_prov').value.trim()
     });
+    const alamatDetail = (document.getElementById('f_alamat_detail').value || '').replace(/\s+/g, ' ').trim();
     const maps = document.getElementById('f_maps').value.trim();
     const pengambilanEl = document.querySelector('input[name="f_pengambilan"]:checked');
     const pengambilan = pengambilanEl ? pengambilanEl.value : '-';
@@ -4148,7 +4156,7 @@ var KAONE_SHEET_BACKUP = false;
       addonText: addonText, addons: addons, pilihanFoto: pilihanFoto,
       mempelai: mempelai, igWanita: igWanita, igPria: igPria,
       tanggalFmt: tanggalFmt, mulai: mulai, selesai: selesai,
-      alamat: alamat, maps: maps, vendor: vendor, catatan: catatan,
+      alamat: alamat, alamatDetail: alamatDetail, maps: maps, vendor: vendor, catatan: catatan,
       pengambilan: pengambilan, ongkir: ongkir,
       subtotal: subtotal, hariAdjustedTotal: hariAdjustedTotal,
       discount: discount, voucherCode: currentVoucher ? currentVoucher.code : null,
@@ -4413,6 +4421,7 @@ var KAONE_SHEET_BACKUP = false;
     y = drawFieldRow(ctx, CARD_PAD, y, contentW, 'Tanggal Acara', data.tanggalFmt);
     y = drawFieldRow(ctx, CARD_PAD, y, contentW, 'Waktu Acara', (data.mulai || '-') + ' – ' + (data.selesai || 'selesai'));
     y = drawFieldRow(ctx, CARD_PAD, y, contentW, 'Alamat Acara', data.alamat);
+    if (data.alamatDetail) y = drawFieldRow(ctx, CARD_PAD, y, contentW, 'Detail Alamat', data.alamatDetail);
     if (data.maps) y = drawFieldRow(ctx, CARD_PAD, y, contentW, 'Maps Acara', data.maps);
     y = drawFieldRow(ctx, CARD_PAD, y, contentW, 'Pengambilan Hasil Cetak', data.pengambilan + (data.pengambilan === 'Diantar' ? (' (Ongkir: ' + (data.ongkir > 0 ? formatRupiah(data.ongkir) : 'Gratis') + ')') : ''));
     if (data.vendor) y = drawFieldRow(ctx, CARD_PAD, y, contentW, 'IG Semua Vendor', data.vendor);
