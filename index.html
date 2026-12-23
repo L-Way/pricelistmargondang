@@ -2062,6 +2062,22 @@ var KAONE_SHEET_BACKUP = false;
         <textarea id="f_catatan" onblur="trimOnBlur(this)"></textarea>
       </div>
 
+      <div class="izin-box" data-izin-grup>
+        <div class="izin-judul">Izin Publikasi</div>
+        <div class="field">
+          <label for="f_izin_foto">Posting foto acara</label>
+          <select id="f_izin_foto" data-izin="foto" required><option value="" disabled selected>Pilih jawaban</option><option value="Boleh">Boleh diposting</option><option value="Tidak boleh">Tidak boleh diposting</option></select>
+        </div>
+        <div class="field">
+          <label for="f_izin_rekam">Rekam video BTS saat acara</label>
+          <select id="f_izin_rekam" data-izin="rekam" required><option value="" disabled selected>Pilih jawaban</option><option value="Boleh">Boleh direkam</option><option value="Tidak boleh">Tidak boleh direkam</option></select>
+        </div>
+        <div class="field">
+          <label for="f_izin_posting">Posting video BTS</label>
+          <select id="f_izin_posting" data-izin="posting" required><option value="" disabled selected>Pilih jawaban</option><option value="Boleh">Boleh diposting</option><option value="Tidak boleh">Tidak boleh diposting</option></select>
+        </div>
+      </div>
+
       <div class="field">
         <label for="f_dp">DP</label>
         <div class="input-prefix-group"><span class="input-prefix">Rp</span><input type="text" id="f_dp" inputmode="numeric" autocomplete="off" placeholder="Contoh: 500.000" maxlength="14" onchange="updateSummary()" oninput="formatMoneyInputLive(this); updateSummary()"></div>
@@ -3260,7 +3276,7 @@ var KAONE_SHEET_BACKUP = false;
       nama:'', wa:'', paket:'', paketPrice:0, hari:'1', hariLabel:'1 Hari',
       addonText:'-', pilihanFoto:'',
       mempelai:'', igWanita:'', igPria:'', tanggalFmt:'-', mulai:'', selesai:'',
-      alamat:'', alamatDetail:'', maps:'', pengambilan:'-', ongkir:0, vendor:'', catatan:'', subtotal:0, hariAdjustedTotal:0, discount:0,
+      alamat:'', alamatDetail:'', izinFoto:'', izinRekamBts:'', izinPostingBts:'', maps:'', pengambilan:'-', ongkir:0, vendor:'', catatan:'', subtotal:0, hariAdjustedTotal:0, discount:0,
       voucherCode:null, total:0, dp:0, sisa:0
     };
     text.split('\n').forEach(function(rawLine){
@@ -3302,6 +3318,9 @@ var KAONE_SHEET_BACKUP = false;
           break;
         case key === 'alamat acara': data.alamat = value; break;
         case key === 'detail alamat': data.alamatDetail = value; break;
+        case key === 'izin posting foto': data.izinFoto = value; break;
+        case key === 'izin rekam video bts': data.izinRekamBts = value; break;
+        case key === 'izin posting video bts': data.izinPostingBts = value; break;
         case key === 'maps acara': data.maps = value; break;
         case key === 'pengambilan hasil cetak':
           var pm = value.match(/^(Diantar|Dijemput)/i);
@@ -3440,6 +3459,9 @@ var KAONE_SHEET_BACKUP = false;
       selesai: selesai,
       alamat: get('Alamat'),
       alamatDetail: get('Detail Alamat'),
+      izinFoto: get('Izin Posting Foto'),
+      izinRekamBts: get('Izin Rekam Video BTS'),
+      izinPostingBts: get('Izin Posting Video BTS'),
       maps: get('Maps'),
       pengambilan: get('Pengambilan Hasil Cetak') || '-',
       ongkir: num('Ongkir'),
@@ -3860,6 +3882,7 @@ var KAONE_SHEET_BACKUP = false;
     if(!val('f_mulai')){ missing.push('Waktu Mulai Acara'); }
     if(!val('f_alamat_desa') || !val('f_alamat_kec') || !val('f_alamat_kab') || !val('f_alamat_prov')){ missing.push('Alamat Acara'); }
     if(!document.querySelector('input[name="f_pengambilan"]:checked')){ missing.push('Pengambilan Hasil Cetak'); }
+    if(!val('f_izin_foto') || !val('f_izin_rekam') || !val('f_izin_posting')){ missing.push('Izin Publikasi'); }
     return missing;
   }
 
@@ -4028,6 +4051,9 @@ var KAONE_SHEET_BACKUP = false;
       ongkir: data.ongkir,
       igVendor: data.vendor,
       catatan: data.catatan,
+      izinFoto: data.izinFoto || '',
+      izinRekamBts: data.izinRekamBts || '',
+      izinPostingBts: data.izinPostingBts || '',
       subtotal: data.subtotal,
       totalSetelahHari: data.hariAdjustedTotal,
       kodeVoucher: data.voucherCode || '',
@@ -4088,6 +4114,9 @@ var KAONE_SHEET_BACKUP = false;
       'Pengambilan Hasil Cetak: ' + (d.pengambilan || '-'),
       'IG Semua Vendor: ' + (d.vendor || '-'),
       'Catatan Untuk Fotografer: ' + (d.catatan || '-'),
+      'Izin Posting Foto: ' + (d.izinFoto || '-'),
+      'Izin Rekam Video BTS: ' + (d.izinRekamBts || '-'),
+      'Izin Posting Video BTS: ' + (d.izinPostingBts || '-'),
       '',
       '*Rincian Biaya*',
       'Subtotal: ' + formatRupiah(d.subtotal),
@@ -4129,6 +4158,9 @@ var KAONE_SHEET_BACKUP = false;
     const ongkir = parseInt(document.getElementById('f_ongkir').value, 10) || 0;
     const vendor = tidyVendorHandles(document.getElementById('f_vendor').value);
     const catatan = document.getElementById('f_catatan').value.trim();
+    const izinFoto = document.getElementById('f_izin_foto').value;
+    const izinRekamBts = document.getElementById('f_izin_rekam').value;
+    const izinPostingBts = document.getElementById('f_izin_posting').value;
     const dpRaw = document.getElementById('f_dp').value;
 
     if (!nama || !wa || !paket || !mempelai || !tanggal || !mulai || !alamat || !pengambilan || pengambilan === '-'){
@@ -4156,7 +4188,7 @@ var KAONE_SHEET_BACKUP = false;
       addonText: addonText, addons: addons, pilihanFoto: pilihanFoto,
       mempelai: mempelai, igWanita: igWanita, igPria: igPria,
       tanggalFmt: tanggalFmt, mulai: mulai, selesai: selesai,
-      alamat: alamat, alamatDetail: alamatDetail, maps: maps, vendor: vendor, catatan: catatan,
+      alamat: alamat, alamatDetail: alamatDetail, izinFoto: izinFoto, izinRekamBts: izinRekamBts, izinPostingBts: izinPostingBts, maps: maps, vendor: vendor, catatan: catatan,
       pengambilan: pengambilan, ongkir: ongkir,
       subtotal: subtotal, hariAdjustedTotal: hariAdjustedTotal,
       discount: discount, voucherCode: currentVoucher ? currentVoucher.code : null,
@@ -4426,6 +4458,9 @@ var KAONE_SHEET_BACKUP = false;
     y = drawFieldRow(ctx, CARD_PAD, y, contentW, 'Pengambilan Hasil Cetak', data.pengambilan + (data.pengambilan === 'Diantar' ? (' (Ongkir: ' + (data.ongkir > 0 ? formatRupiah(data.ongkir) : 'Gratis') + ')') : ''));
     if (data.vendor) y = drawFieldRow(ctx, CARD_PAD, y, contentW, 'IG Semua Vendor', data.vendor);
     if (data.catatan) y = drawFieldRow(ctx, CARD_PAD, y, contentW, 'Catatan Untuk Fotografer', data.catatan);
+    if (data.izinFoto) y = drawFieldRow(ctx, CARD_PAD, y, contentW, 'Posting Foto', data.izinFoto);
+    if (data.izinRekamBts) y = drawFieldRow(ctx, CARD_PAD, y, contentW, 'Rekam Video BTS', data.izinRekamBts);
+    if (data.izinPostingBts) y = drawFieldRow(ctx, CARD_PAD, y, contentW, 'Posting Video BTS', data.izinPostingBts);
 
     // ---- Rincian Biaya (kotak menonjol) ----
     y = drawSectionTitle(ctx, CARD_PAD, y, contentW, 'Rincian Biaya');
@@ -4979,5 +5014,28 @@ var KAONE_SHEET_BACKUP = false;
 })();
 </script>
 
+<style>
+.izin-box{margin:0 0 18px; padding:14px 14px 2px; border:1px solid rgba(176,141,82,.45); border-radius:14px; background:rgba(176,141,82,.08)}
+.izin-judul{font-weight:700; font-size:15px; margin-bottom:12px}
+</style>
+<script>
+/* Izin publikasi: kalau tidak boleh direkam, video BTS otomatis tidak boleh diposting */
+(function(){
+  function terap(g){
+    var r=g.querySelector('[data-izin="rekam"]'), p=g.querySelector('[data-izin="posting"]');
+    if(!r||!p) return;
+    var kotak=p.closest('.form-field, .field'), tampil=r.value==='Boleh';
+    if(r.value==='Tidak boleh'){ p.value='Tidak boleh'; p.dataset.otomatis='1'; }
+    else if(p.dataset.otomatis){ p.value=''; delete p.dataset.otomatis; }
+    p.required=tampil;
+    kotak.style.display=tampil?'':'none';
+  }
+  function semua(){ Array.prototype.forEach.call(document.querySelectorAll('[data-izin-grup]'),terap); }
+  document.addEventListener('change',function(e){ var g=e.target.closest&&e.target.closest('[data-izin-grup]'); if(g) terap(g); });
+  document.addEventListener('reset',function(){ setTimeout(semua,0); },true);
+  semua();
+  window.addEventListener('load',function(){ setTimeout(semua,300); });
+})();
+</script>
 </body>
 </html>
